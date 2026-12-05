@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Call&amp;Torque</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:#0b1020;color:#fff;min-height:100vh}
+button,input{font:inherit}
+button{cursor:pointer;border:0}
+:root{--accent:#00d4aa;--panel:#151d31;--muted:#91a0b8}
+#auth{min-height:100vh;display:grid;place-items:center;padding:20px}
+.auth-card{width:min(420px,100%);background:var(--panel);padding:35px;border-radius:20px}
+.logo{font-size:30px;font-weight:900;margin-bottom:10px}
+.logo span{color:var(--accent)}
+.sub{color:var(--muted);margin-bottom:25px}
+.field{width:100%;padding:14px;margin:8px 0;background:#0b1020;border:1px solid #2a3650;border-radius:9px;color:white}
+.primary{background:var(--accent);color:#061b19;padding:13px 18px;border-radius:9px;font-weight:bold;width:100%;margin-top:12px}
+.switch{background:none;color:var(--accent);margin-top:20px}
+#app{display:none;min-height:100vh}
+header{height:70px;padding:0 25px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #263149}
+header .logo{font-size:24px;margin:0}
+.user{color:var(--muted);font-size:14px}
+.layout{display:grid;grid-template-columns:280px 1fr;min-height:calc(100vh - 70px)}
+.sidebar{background:var(--panel);padding:20px;border-right:1px solid #263149}
+.section-title{color:var(--muted);font-size:12px;text-transform:uppercase;margin:25px 0 12px}
+.contact{padding:13px;border-radius:10px;cursor:pointer;margin:5px 0;background:#202b43}
+.contact:hover,.contact.active{background:#263c4b}
+.contact small{display:block;color:var(--muted);margin-top:5px}
+.main{display:flex;flex-direction:column;min-width:0}
+.welcome{padding:25px;border-bottom:1px solid #263149}
+.welcome h2{margin-bottom:8px}
+.welcome p{color:var(--muted)}
+.chat{flex:1;padding:25px;overflow-y:auto;min-height:300px}
+.empty{text-align:center;color:var(--muted);margin-top:100px}
+.message{max-width:75%;width:fit-content;background:#202b43;padding:12px 15px;border-radius:13px;margin:12px 0;overflow-wrap:anywhere}
+.message.mine{margin-left:auto;background:#006d60}
+.message small{display:block;color:#b7c8ce;margin-top:6px;font-size:10px}
+.composer{display:flex;gap:10px;padding:18px;border-top:1px solid #263149}
+.composer input{flex:1;min-width:0;padding:14px;border-radius:9px;background:#151d31;border:1px solid #2a3650;color:white}
+.composer button{background:var(--accent);padding:0 20px;border-radius:9px;font-weight:bold}
+.actions{display:flex;gap:8px;align-items:center}
+.actions button{background:#202b43;color:white;padding:9px 12px;border-radius:8px}
+.actions button:hover{background:#006d60}
+.hidden{display:none!important}
+@media(max-width:700px){
+.layout{grid-template-columns:1fr}
+.sidebar{border-right:0;border-bottom:1px solid #263149}
+#contacts{display:flex;overflow-x:auto;gap:7px}
+.contact{min-width:130px}
+.welcome{padding:18px}
+.chat{padding:15px}
+header{padding:0 15px}
+}
+</style>
+</head>
+<body>
+<section id="auth">
+<div class="auth-card">
+<div class="logo">Call<span>&amp;</span>Torque</div>
+<p class="sub">Stay Connected. Stay in Motion.</p>
+<div id="register">
+<h2>Create your account</h2>
+<input class="field" id="name" placeholder="Your name" autocomplete="name">
+<input class="field" id="email" type="email" placeholder="Email address" autocomplete="email">
+<input class="field" id="password" type="password" placeholder="Password" autocomplete="new-password">
+<button class="primary" onclick="register()">Create Account</button>
+<button class="switch" onclick="showLogin()">Already have an account? Login</button>
+</div>
+<div id="login" class="hidden">
+<h2>Welcome back</h2>
+<input class="field" id="loginEmail" type="email" placeholder="Email address" autocomplete="email">
+<input class="field" id="loginPassword" type="password" placeholder="Password" autocomplete="current-password">
+<button class="primary" onclick="login()">Login</button>
+<button class="switch" onclick="showRegister()">Create an account</button>
+</div>
+<p id="authError" role="alert" aria-live="polite" style="color:#ff7979;margin-top:15px"></p>
+</div>
+</section>
+<section id="app">
+<header>
+<div class="logo">Call<span>&amp;</span>Torque</div>
+<div class="actions">
+<span class="user" id="userLabel"></span>
+<button onclick="logout()">Logout</button>
+</div>
+</header>
+<div class="layout">
+<aside class="sidebar">
+<h3>Messages</h3>
+<p class="section-title">Your conversations</p>
+<div id="contacts"></div>
+<p class="section-title">Quick actions</p>
+<div class="actions">
+<button onclick="demoCall('Voice')">☎ Voice</button>
+<button onclick="demoCall('Video')">▣ Video</button>
+</div>
+<p style="font-size:11px;color:var(--muted);margin-top:15px">Calls are demo controls in this prototype.</p>
+</aside>
+<main class="main">
+<div class="welcome">
+<h2 id="chatTitle">Welcome to Call&amp;Torque</h2>
+<p id="chatSubtitle">Choose a conversation to get started.</p>
+</div>
+<div class="chat" id="chat" aria-live="polite">
+<div class="empty">Your conversations will appear here.</div>
+</div>
+<div class="composer">
+<input id="messageInput" placeholder="Write a message..." aria-label="Write a message" onkeydown="if(event.key==='Enter')sendMessage()">
+<button onclick="sendMessage()">Send</button>
+</div>
+</main>
+</div>
+</section>
+<script>
+let currentUser=null;
+let activeContact=null;
+const contacts=['Alex Morgan','Jordan Lee','Taylor Smith'];
+const messages={};
+
+// Demo-only accounts are stored in this browser. Do not use for real credentials.
+function getUsers(){
+try{return JSON.parse(localStorage.getItem('ct_users')||'[]')}catch{return []}
+}
+function saveUsers(users){
+localStorage.setItem('ct_users',JSON.stringify(users));
+}
+function showLogin(){
+document.getElementById('register').classList.add('hidden');
+document.getElementById('login').classList.remove('hidden');
+document.getElementById('authError').textContent='';
+}
+function showRegister(){
+document.getElementById('login').classList.add('hidden');
+document.getElementById('register').classList.remove('hidden');
+document.getElementById('authError').textContent='';
+}
+function register(){
+const name=document.getElementById('name').value.trim();
+const email=document.getElementById('email').value.trim().toLowerCase();
+const password=document.getElementById('password').value;
+const error=document.getElementById('authError');
+if(!name||!email||!password){error.textContent='Please complete all fields.';return}
+if(password.length<6){error.textContent='Password must have at least 6 characters.';return}
+let users=getUsers();
+if(users.some(u=>u.email===email)){error.textContent='Account already exists. Please login.';return}
+users.push({name,email,password});
+saveUsers(users);
+openApp({name,email});
+}
+function login(){
+const email=document.getElementById('loginEmail').value.trim().toLowerCase();
+const password=document.getElementById('loginPassword').value;
+const user=getUsers().find(u=>u.email===email&&u.password===password);
+if(!user){document.getElementById('authError').textContent='Incorrect email or password.';return}
+openApp(user);
+}
+function openApp(user){
+currentUser=user;
+document.getElementById('auth').style.display='none';
+document.getElementById('app').style.display='block';
+document.getElementById('userLabel').textContent=user.name;
+renderContacts();
+}
+function logout(){
+currentUser=null;
+activeContact=null;
+document.getElementById('app').style.display='none';
+document.getElementById('auth').style.display='grid';
+}
+function renderContacts(){
+const list=document.getElementById('contacts');
+list.innerHTML='';
+contacts.forEach(name=>{
+const item=document.createElement('div');
+item.className='contact'+(activeContact===name?' active':'');
+item.innerHTML='<strong></strong><small>Open conversation</small>';
+item.querySelector('strong').textContent=name;
+item.onclick=()=>openChat(name);
+list.appendChild(item);
+});
+}
+function openChat(name){
+activeContact=name;
+document.getElementById('chatTitle').textContent=name;
+document.getElementById('chatSubtitle').textContent='Conversation with '+name;
+renderContacts();
+renderMessages();
+}
+function renderMessages(){
+const area=document.getElementById('chat');
+area.innerHTML='';
+const list=messages[activeContact]||[];
+if(!list.length){
+area.innerHTML='<div class="empty">No messages yet. Say hello!</div>';
+return;
+}
+list.forEach(msg=>{
+const div=document.createElement('div');
+div.className='message'+(msg.sender===currentUser.name?' mine':'');
+const body=document.createElement('div');
+body.textContent=msg.text;
+const time=document.createElement('small');
+time.textContent=msg.sender+' · '+msg.time;
+div.append(body,time);
+area.appendChild(div);
+});
+area.scrollTop=area.scrollHeight;
+}
+function sendMessage(){
+if(!activeContact){alert('Choose a conversation first.');return}
+const input=document.getElementById('messageInput');
+const text=input.value.trim();
+if(!text)return;
+if(!messages[activeContact])messages[activeContact]=[];
+messages[activeContact].push({
+sender:currentUser.name,
+text,
+time:new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})
+});
+input.value='';
+renderMessages();
+input.focus();
+}
+function demoCall(type){
+if(!activeContact){alert('Choose a conversation first.');return}
+alert(type+' calling will be enabled when the real-time calling service is connected.');
+}
+</script>
+</body>
+</html>
